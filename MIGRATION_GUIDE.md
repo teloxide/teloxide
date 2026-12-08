@@ -3,6 +3,29 @@ Note that the list of required changes is not fully exhaustive and it may lack s
 
 ## unreleased
 
+### teloxide
+
+`chrono` was replaced by `jiff`. All dates are now of type `jiff::Timestamp` instead of `chrono::DateTime<Utc>`:
+
+```diff
+-let seconds = msg.date.timestamp();
++let seconds = msg.date.as_second();
+
+-let year = msg.date.year();
++let year = msg.date.to_zoned_datetime(jiff::tz::TimeZone::UTC).year();
+
+-let until_date = chrono::Utc::now() + chrono::Duration::hours(1);
++let until_date = jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1);
+ bot.restrict_chat_member(chat_id, user_id, permissions).until_date(until_date).await?;
+```
+
+`Seconds::chrono_duration` was replaced by `Seconds::signed_duration`:
+
+```diff
+-let duration: chrono::Duration = seconds.chrono_duration();
++let duration: jiff::SignedDuration = seconds.signed_duration();
+```
+
 ## 0.16 -> 0.17
 
 ### teloxide

@@ -1,7 +1,7 @@
 #![allow(clippy::large_enum_variant)]
 
-use chrono::{DateTime, Utc};
 use derive_more::derive::From;
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use url::Url;
 
@@ -53,7 +53,7 @@ pub struct Message {
     /// Date the message was sent in Unix time.
     #[serde(with = "crate::types::serde_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "i64"))]
-    pub date: DateTime<Utc>,
+    pub date: Timestamp,
 
     /// Conversation the message belongs to.
     pub chat: Chat,
@@ -207,7 +207,7 @@ pub struct MessageCommon {
     /// Date the message was last edited in Unix time.
     #[serde(default, with = "crate::types::serde_opt_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "Option<i64>"))]
-    pub edit_date: Option<DateTime<Utc>>,
+    pub edit_date: Option<Timestamp>,
 
     #[serde(flatten)]
     pub media_kind: MediaKind,
@@ -983,7 +983,7 @@ pub struct MessageWebAppData {
 }
 
 mod getters {
-    use chrono::{DateTime, Utc};
+    use jiff::Timestamp;
     use std::ops::Deref;
 
     use crate::types::{
@@ -1080,7 +1080,7 @@ mod getters {
         }
 
         #[must_use]
-        pub fn forward_date(&self) -> Option<DateTime<Utc>> {
+        pub fn forward_date(&self) -> Option<Timestamp> {
             self.forward_origin().map(|f| f.date())
         }
 
@@ -1137,7 +1137,7 @@ mod getters {
         }
 
         #[must_use]
-        pub fn edit_date(&self) -> Option<&DateTime<Utc>> {
+        pub fn edit_date(&self) -> Option<&Timestamp> {
             match &self.kind {
                 Common(MessageCommon { edit_date, .. }) => edit_date.as_ref(),
                 _ => None,
@@ -2305,8 +2305,8 @@ impl From<&Message> for MessageId {
 
 #[cfg(test)]
 mod tests {
-    use chrono::DateTime;
     use cool_asserts::assert_matches;
+    use jiff::Timestamp;
     use serde_json::from_str;
 
     use crate::types::*;
@@ -2379,7 +2379,7 @@ mod tests {
                 direct_messages_topic: None,
                 from: None,
                 sender_chat: None,
-                date: chrono::DateTime::from_timestamp(1567927221, 0).unwrap(),
+                date: jiff::Timestamp::from_second(1567927221).unwrap(),
                 is_topic_message: false,
                 is_paid_post: false,
                 suggested_post_info: None,
@@ -2899,7 +2899,7 @@ mod tests {
                         kind: PublicChatKind::Channel(PublicChatChannel { username: None }),
                     }),
                 }],
-                winners_selection_date: DateTime::from_timestamp(1721162701, 0).unwrap(),
+                winners_selection_date: Timestamp::from_second(1721162701).unwrap(),
                 winner_count: 1,
                 only_new_members: false,
                 has_public_winners: true,
@@ -2999,7 +2999,7 @@ mod tests {
                         }),
                     }),
                     is_topic_message: false,
-                    date: DateTime::from_timestamp(1721161230, 0).unwrap(),
+                    date: Timestamp::from_second(1721161230).unwrap(),
                     chat: Chat {
                         id: ChatId(-1002236736395),
                         kind: ChatKind::Public(ChatPublic {
@@ -3021,8 +3021,7 @@ mod tests {
                                     }),
                                 }),
                             }],
-                            winners_selection_date: DateTime::from_timestamp(1721162701, 0)
-                                .unwrap(),
+                            winners_selection_date: Timestamp::from_second(1721162701).unwrap(),
                             winner_count: 1,
                             only_new_members: false,
                             has_public_winners: true,
@@ -3112,7 +3111,7 @@ mod tests {
                     }),
                 },
                 giveaway_message_id: MessageId(27),
-                winners_selection_date: DateTime::from_timestamp(1721162701, 0).unwrap(),
+                winners_selection_date: Timestamp::from_second(1721162701).unwrap(),
                 winner_count: 1,
                 winners: vec![User {
                     id: UserId(1459074222),
@@ -3188,7 +3187,7 @@ mod tests {
             &SuggestedPostApproved {
                 suggested_post_message: None,
                 price: Some(SuggestedPostPrice { currency: "XTR".to_owned(), amount: 5 }),
-                send_date: DateTime::from_timestamp(0, 0).unwrap()
+                send_date: Timestamp::from_second(0).unwrap()
             }
         )
     }

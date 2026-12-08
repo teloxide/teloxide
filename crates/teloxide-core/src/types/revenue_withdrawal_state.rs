@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Url;
 use serde::{Deserialize, Serialize};
 
@@ -24,7 +24,7 @@ pub struct RevenueWithdrawalStateSucceeded {
     /// Date the withdrawal was completed in Unix time.
     #[serde(with = "crate::types::serde_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "i64"))]
-    pub date: DateTime<Utc>,
+    pub date: Timestamp,
 
     /// An HTTPS URL that can be used to see transaction details.
     pub url: Url,

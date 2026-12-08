@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use chrono::Duration;
+use jiff::SignedDuration;
 use teloxide::{prelude::*, types::ChatPermissions, utils::command::BotCommands};
 
 // Derive BotCommands to parse text with a command into this enumeration.
@@ -89,7 +89,7 @@ async fn kick_user(bot: Bot, msg: Message) -> ResponseResult<()> {
 }
 
 // Ban a user with replied message.
-async fn ban_user(bot: Bot, msg: Message, time: Duration) -> ResponseResult<()> {
+async fn ban_user(bot: Bot, msg: Message, time: SignedDuration) -> ResponseResult<()> {
     match msg.reply_to_message() {
         Some(replied) => {
             bot.kick_chat_member(
@@ -108,7 +108,7 @@ async fn ban_user(bot: Bot, msg: Message, time: Duration) -> ResponseResult<()> 
 }
 
 // Mute a user with a replied message.
-async fn mute_user(bot: Bot, msg: Message, time: Duration) -> ResponseResult<()> {
+async fn mute_user(bot: Bot, msg: Message, time: SignedDuration) -> ResponseResult<()> {
     match msg.reply_to_message() {
         Some(replied) => {
             bot.restrict_chat_member(
@@ -128,12 +128,12 @@ async fn mute_user(bot: Bot, msg: Message, time: Duration) -> ResponseResult<()>
 }
 
 // Calculates time of user restriction.
-fn calc_restrict_time(time: u64, unit: UnitOfTime) -> Duration {
+fn calc_restrict_time(time: u64, unit: UnitOfTime) -> SignedDuration {
     // FIXME: actually handle the case of too big integers correctly, instead of
     // unwrapping
     match unit {
-        UnitOfTime::Hours => Duration::try_hours(time as i64).unwrap(),
-        UnitOfTime::Minutes => Duration::try_minutes(time as i64).unwrap(),
-        UnitOfTime::Seconds => Duration::try_seconds(time as i64).unwrap(),
+        UnitOfTime::Hours => SignedDuration::try_from_hours(time as i64).unwrap(),
+        UnitOfTime::Minutes => SignedDuration::try_from_mins(time as i64).unwrap(),
+        UnitOfTime::Seconds => SignedDuration::from_secs(time as i64),
     }
 }

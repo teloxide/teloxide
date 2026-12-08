@@ -1,5 +1,5 @@
 use crate::types::{Message, MessageEntity, ParseMode, User};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 // Yes, it's really an i32. See: https://t.me/teloxide_dev/78461
@@ -35,13 +35,13 @@ pub struct ChecklistTask {
     /// task wasn't completed
     #[serde(default, with = "crate::types::serde_opt_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "Option<i64>"))]
-    pub completion_date: Option<DateTime<Utc>>,
+    pub completion_date: Option<Timestamp>,
 }
 
 impl ChecklistTask {
     pub fn is_completed(&self) -> bool {
         match self.completion_date {
-            Some(completion_date) => completion_date.timestamp() > 0,
+            Some(completion_date) => completion_date.as_second() > 0,
             None => false,
         }
     }

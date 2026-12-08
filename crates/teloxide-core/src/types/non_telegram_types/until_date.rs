@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{de::Visitor, Deserialize, Serialize};
 
 use crate::types::serde_timestamp;
@@ -10,7 +10,7 @@ use crate::types::serde_timestamp;
 #[cfg_attr(test, schemars(with = "i64"))]
 pub enum UntilDate {
     /// The range is bound by a given date and time.
-    Date(DateTime<Utc>),
+    Date(Timestamp),
     /// There is no end date, the range is unbounded.
     Forever,
 }
@@ -57,7 +57,7 @@ impl Serialize for UntilDate {
         S: serde::Serializer,
     {
         serializer.serialize_i64(match self {
-            UntilDate::Date(dt) => dt.timestamp(),
+            UntilDate::Date(dt) => dt.as_second(),
             UntilDate::Forever => 0,
         })
     }

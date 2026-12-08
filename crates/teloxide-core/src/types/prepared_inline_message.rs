@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 /// Describes an inline message to be sent by a user of a Mini App.
@@ -15,5 +15,5 @@ pub struct PreparedInlineMessage {
     /// messages can no longer be used
     #[serde(with = "crate::types::serde_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "i64"))]
-    pub expiration_date: DateTime<Utc>,
+    pub expiration_date: Timestamp,
 }

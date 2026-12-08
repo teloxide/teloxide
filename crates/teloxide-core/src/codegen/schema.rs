@@ -101,7 +101,7 @@ impl std::fmt::Display for Type {
             Type::ArrayOf(inner) => write!(f, "Vec<{inner}>"),
             Type::RawTy(raw) => f.write_str(raw),
             Type::Url => write!(f, "Url"),
-            Type::DateTime => write!(f, "DateTime<Utc>"),
+            Type::DateTime => write!(f, "Timestamp"),
         }
     }
 }

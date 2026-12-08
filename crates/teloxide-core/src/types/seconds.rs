@@ -26,12 +26,9 @@ impl Seconds {
         std::time::Duration::from_secs(self.seconds() as u64)
     }
 
-    /// Returns [`chrono::Duration`] equivalent of this duration.
-    // FIXME: rename to `time_delta` (the new name of `chrono::Duration`)?
-    pub fn chrono_duration(self) -> chrono::Duration {
-        // Unwrap: `self.seconds()` is a `u32`, which is always between `-i64::MAX/1000`
-        // and `i64::MAX/1000`
-        chrono::Duration::try_seconds(self.seconds() as i64).unwrap()
+    /// Returns [`jiff::SignedDuration`] equivalent of this duration.
+    pub const fn signed_duration(self) -> jiff::SignedDuration {
+        jiff::SignedDuration::from_secs(self.seconds() as i64)
     }
 }
 
