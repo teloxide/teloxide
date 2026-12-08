@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::types::{BusinessBotRights, BusinessConnectionId, User, UserId};
@@ -21,7 +21,7 @@ pub struct BusinessConnection {
     /// Date the connection was established in Unix time
     #[serde(with = "crate::types::serde_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "i64"))]
-    pub date: DateTime<Utc>,
+    pub date: Timestamp,
 
     /// Rights of the business bot
     pub rights: Option<BusinessBotRights>,

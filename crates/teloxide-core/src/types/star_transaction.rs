@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::types::{TelegramTransactionId, TransactionPartner};
@@ -38,7 +38,7 @@ pub struct StarTransaction {
     /// Date the transaction was created in Unix time.
     #[serde(with = "crate::types::serde_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "i64"))]
-    pub date: DateTime<Utc>,
+    pub date: Timestamp,
 
     /// Source of an incoming transaction (e.g., a user purchasing goods or
     /// services, Fragment refunding a failed withdrawal). Only for incoming

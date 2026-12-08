@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Replace `chrono` with `jiff` ([#1491](https://github.com/teloxide/teloxide/issues/1491)) [**BC**]
+  - All dates are now of type `jiff::Timestamp` instead of `chrono::DateTime<Utc>`
+  - `Seconds::chrono_duration` is replaced by `Seconds::signed_duration`, which returns `jiff::SignedDuration`
+
 - Support for TBA 9.2 ([#1403](https://github.com/teloxide/teloxide/pull/1403))
   - `ChatFullInfoPublicKind::Supergroup` is now of type `Box<ChatFullInfoPublicSupergroup>` instead of `ChatFullInfoPublicSupergroup` [**BC**]
 

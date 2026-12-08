@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Add `filter_suggested_post_approved`, `filter_suggested_post_approval_failed`, `filter_suggested_post_declined`, `filter_suggested_post_paid`, `filter_suggested_post_refunded` filters to the `MessageFilterExt` trait
   - `ChatFullInfoPublicKind::Supergroup` is now of type `Box<ChatFullInfoPublicSupergroup>` instead of `ChatFullInfoPublicSupergroup` [**BC**]
 
+### Changed
+
+- Replace `chrono` with `jiff` ([#1491](https://github.com/teloxide/teloxide/issues/1491)) [**BC**]
+  - All dates are now of type `jiff::Timestamp` instead of `chrono::DateTime<Utc>`
+  - `Seconds::chrono_duration` is replaced by `Seconds::signed_duration`, which returns `jiff::SignedDuration`
+
 ### Fixed
 
 - Make sure `postgres-storage-rustls` feature actually enables rustls-based postgres storage ([#1400](https://github.com/teloxide/teloxide/pull/1400))

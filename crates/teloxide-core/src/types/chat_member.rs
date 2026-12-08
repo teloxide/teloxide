@@ -812,9 +812,7 @@ mod tests {
                 can_change_info: true,
                 can_invite_users: true,
                 can_pin_messages: true,
-                until_date: UntilDate::Date(
-                    chrono::DateTime::from_timestamp(1620000000, 0).unwrap(),
-                ),
+                until_date: UntilDate::Date(jiff::Timestamp::from_second(1620000000).unwrap()),
             }),
         };
         let actual = serde_json::from_str::<ChatMember>(json).unwrap();

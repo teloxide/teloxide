@@ -136,7 +136,7 @@ serde = "1"
 serde_json = "1"
 tokio = { version = "1.39", features = ["fs", "rt-multi-thread", "macros"] }
 reqwest = "0.13.3"
-chrono = "0.4"
+jiff = { version = "1", default-features = false, features = ["std"] }
 tokio-stream = "0.1"
 
 

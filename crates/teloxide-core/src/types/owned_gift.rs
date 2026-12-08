@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::types::{Gift, MessageEntity, OwnedGiftId, UniqueGift, User};
@@ -52,7 +52,7 @@ pub struct OwnedGiftRegular {
     /// Date the gift was sent in Unix time
     #[serde(with = "crate::types::serde_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "i64"))]
-    pub send_date: DateTime<Utc>,
+    pub send_date: Timestamp,
 
     /// Text of the message that was added to the gift
     pub text: Option<String>,
@@ -108,7 +108,7 @@ pub struct OwnedGiftUnique {
     /// Date the gift was sent in Unix time
     #[serde(with = "crate::types::serde_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "i64"))]
-    pub send_date: DateTime<Utc>,
+    pub send_date: Timestamp,
 
     /// `true`, if the gift is displayed on the account's profile page; for
     /// gifts received on behalf of business accounts only
@@ -128,5 +128,5 @@ pub struct OwnedGiftUnique {
     /// is in the past, then the gift can be transferred now
     #[serde(default, with = "crate::types::serde_opt_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "Option<i64>"))]
-    pub next_transfer_date: Option<DateTime<Utc>>,
+    pub next_transfer_date: Option<Timestamp>,
 }

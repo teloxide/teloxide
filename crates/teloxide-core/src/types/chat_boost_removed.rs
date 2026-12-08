@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::types::{BoostId, Chat, ChatBoostSource};
@@ -17,7 +17,7 @@ pub struct ChatBoostRemoved {
     /// Point in time (Unix timestamp) when the boost was removed
     #[serde(with = "crate::types::serde_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "i64"))]
-    pub remove_date: DateTime<Utc>,
+    pub remove_date: Timestamp,
 
     /// Source of the removed boost
     pub source: ChatBoostSource,

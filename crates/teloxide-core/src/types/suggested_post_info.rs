@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::types::SuggestedPostPrice;
@@ -22,7 +22,7 @@ pub struct SuggestedPostInfo {
     /// the user or administrator who approves it.
     #[serde(with = "crate::types::serde_opt_date_from_unix_timestamp")]
     #[cfg_attr(test, schemars(with = "Option<i64>"))]
-    pub send_date: Option<DateTime<Utc>>,
+    pub send_date: Option<Timestamp>,
 }
 
 /// State of the suggested post
