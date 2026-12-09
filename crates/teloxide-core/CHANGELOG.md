@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed 
 
 - Add local TBA file downloading support in `crate::net::download` ([#1173](https://github.com/teloxide/teloxide/pull/1173))
+- `Animation`, `Audio`, `Video` and `Voice` now deserialize when the optional `mime_type` field is omitted ([#1490](https://github.com/teloxide/teloxide/issues/1490))
 
 - Added schema and rust types checking ([#1396](https://github.com/teloxide/teloxide/pull/1396))
   - `delete_chat_photo` method now returns `True`, not `String`
