@@ -76,20 +76,19 @@ impl<'a> Renderer<'a> {
             tags.push(Tag::start(kind.clone(), entity.offset, index));
 
             if matches!(kind, Kind::Blockquote | Kind::ExpandableBlockquote) {
-                let new_lines_indexes: Vec<usize> = text
-                    .chars()
-                    .skip(entity.offset)
-                    .take(entity.length)
-                    .enumerate()
-                    .filter_map(|(idx, c)| (c == '\n').then_some(idx))
-                    .collect();
-
-                for new_line_index in new_lines_indexes.iter() {
-                    tags.push(Tag::mid_new_line(
-                        kind.clone(),
-                        entity.offset + new_line_index + 1,
-                        index,
-                    ));
+                // Entity offsets and lengths are in UTF-16 code units, so
+                // newlines have to be located in the same units. Counting
+                // chars instead misplaces the tag after characters outside
+                // the BMP (for example emoji), which take two code units.
+                let mut utf16_offset = 0;
+                for c in text.chars() {
+                    if c == '\n'
+                        && utf16_offset >= entity.offset
+                        && utf16_offset < entity.offset + entity.length
+                    {
+                        tags.push(Tag::mid_new_line(kind.clone(), utf16_offset + 1, index));
+                    }
+                    utf16_offset += c.len_utf16();
                 }
             }
 
@@ -212,6 +211,28 @@ mod test {
             render.as_markdown(),
             "Some ```\npre```\n, `normal` and ```rust\nrusty```\n code",
         );
+    }
+
+    #[test]
+    fn test_render_blockquote_with_emoji() {
+        // The emoji takes two UTF-16 code units, so the blockquote covering
+        // the whole text has length 14 and the newline is at offset 2.
+        let text = "😀\nsecond line";
+        let entities = vec![MessageEntity { kind: MEK::Blockquote, offset: 0, length: 14 }];
+
+        let render = Renderer::new(text, &entities);
+
+        assert_eq!(render.as_markdown(), "**>😀\n>second line");
+        assert_eq!(render.as_html(), "<blockquote>😀\nsecond line</blockquote>");
+
+        // Same, but with the emoji before the blockquote: it starts at
+        // UTF-16 offset 3 and covers "quote\nnext" (10 code units).
+        let text = "😀 quote\nnext";
+        let entities = vec![MessageEntity { kind: MEK::Blockquote, offset: 3, length: 10 }];
+
+        let render = Renderer::new(text, &entities);
+
+        assert_eq!(render.as_markdown(), "😀 **>quote\n>next");
     }
 
     #[test]
