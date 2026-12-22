@@ -36,7 +36,27 @@ pub struct Video {
     pub file_name: Option<String>,
 
     /// Mime type of a file as defined by sender.
-    #[serde(with = "crate::types::non_telegram_types::mime::opt_deser")]
+    #[serde(default, with = "crate::types::non_telegram_types::mime::opt_deser")]
     #[cfg_attr(test, schemars(with = "Option<String>"))]
     pub mime_type: Option<Mime>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn deserialize_without_mime_type() {
+        let json = r#"{
+            "file_id":"id",
+            "file_unique_id":"",
+            "width":640,
+            "height":480,
+            "duration":1,
+            "file_name":"example.mp4"
+        }"#;
+        let actual = serde_json::from_str::<Video>(json).unwrap();
+        assert_eq!(actual.mime_type, None);
+        assert_eq!(actual.file_name.as_deref(), Some("example.mp4"));
+    }
 }

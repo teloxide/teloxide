@@ -31,7 +31,7 @@ pub struct Animation {
     pub file_name: Option<String>,
 
     /// A MIME type of the file as defined by a sender.
-    #[serde(with = "crate::types::non_telegram_types::mime::opt_deser")]
+    #[serde(default, with = "crate::types::non_telegram_types::mime::opt_deser")]
     #[cfg_attr(test, schemars(with = "Option<String>"))]
     pub mime_type: Option<Mime>,
 }
@@ -83,5 +83,20 @@ mod tests {
         };
         let actual = serde_json::from_str::<Animation>(json).unwrap();
         assert_eq!(actual, expected)
+    }
+
+    #[test]
+    fn deserialize_without_mime_type() {
+        let json = r#"{
+            "file_id":"id",
+            "file_unique_id":"",
+            "width":320,
+            "height":320,
+            "duration":59,
+            "file_name":"some"
+        }"#;
+        let actual = serde_json::from_str::<Animation>(json).unwrap();
+        assert_eq!(actual.mime_type, None);
+        assert_eq!(actual.file_name.as_deref(), Some("some"));
     }
 }
