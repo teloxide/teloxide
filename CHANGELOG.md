@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Usage of `command_separator` in a command variant now leads to a compile time error instead of silent ignoring
   - Now usage of `separator` without `parse_with = "split"` both in the command enum and in the command variant gives a compile time error
 
+- `BusinessConnection` updates now enter dialogues, using the private chat with the business account user ([#1234](https://github.com/teloxide/teloxide/issues/1234))
+
 ### Changed
 
 - Some dependencies were bumped: `derive_more` to `2.0.1`, `deadpool-redis` to `0.22.0` ([#1408](https://github.com/teloxide/teloxide/pull/1408))

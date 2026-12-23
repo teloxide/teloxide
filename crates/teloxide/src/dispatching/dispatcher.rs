@@ -138,11 +138,13 @@ where
     /// ## Default distribution function
     ///
     /// By default the distribution function is equivalent to `|upd|
-    /// upd.chat().map(|chat| chat.id)`, so updates from the same chat will be
-    /// processed sequentially.
+    /// upd.chat_id()` (see [`GetChatId`]), so updates from the same chat will
+    /// be processed sequentially.
     ///
     /// This pair nicely with dialogue system, which has state attached to
     /// chats.
+    ///
+    /// [`GetChatId`]: crate::dispatching::dialogue::GetChatId
     ///
     /// ## Examples
     ///
