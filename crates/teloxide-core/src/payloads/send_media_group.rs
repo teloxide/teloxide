@@ -3,7 +3,7 @@
 use serde::Serialize;
 
 use crate::types::{
-    BusinessConnectionId, EffectId, InputMedia, Message, Recipient, ReplyParameters, ThreadId,
+    BusinessConnectionId, EffectId, InputMediaGroup, Message, Recipient, ReplyParameters, ThreadId,
     TopicId,
 };
 
@@ -26,7 +26,7 @@ impl_payload! {
             /// Unique identifier for the target chat or username of the target channel (in the format `@channelusername`)
             pub chat_id: Recipient [into],
             /// A JSON-serialized array describing messages to be sent, must include 2-10 items
-            pub media: Vec<InputMedia> [collect],
+            pub media: Vec<InputMediaGroup> [collect],
         }
         optional {
             /// Unique identifier of the business connection on behalf of which the message will be sent

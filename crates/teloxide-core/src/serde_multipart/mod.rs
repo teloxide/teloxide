@@ -88,9 +88,9 @@ mod tests {
     use crate::{
         payloads::{self, setters::*},
         types::{
-            ChatId, InputFile, InputMedia, InputMediaAnimation, InputMediaAudio,
-            InputMediaDocument, InputMediaPhoto, InputMediaVideo, InputSticker, MessageEntity,
-            MessageEntityKind, ParseMode, StickerFormat, UserId,
+            ChatId, InputFile, InputMediaAudio, InputMediaDocument, InputMediaGroup,
+            InputMediaPhoto, InputMediaVideo, InputSticker, MessageEntity, MessageEntityKind,
+            ParseMode, StickerFormat, UserId,
         },
     };
 
@@ -113,29 +113,27 @@ mod tests {
         to_form_ref(&payloads::SendMediaGroup::new(
             ChatId(0),
             [
-                InputMedia::Photo(
+                InputMediaGroup::Photo(
                     InputMediaPhoto::new(InputFile::file("../../media/teloxide-core-logo.png"))
                         .caption(CAPTION)
                         .parse_mode(ParseMode::MarkdownV2)
                         .caption_entities(entities()),
                 ),
-                InputMedia::Video(
-                    InputMediaVideo::new(InputFile::file_id("17".into())).supports_streaming(true),
-                ),
-                InputMedia::Animation(
-                    InputMediaAnimation::new(InputFile::read(
+                InputMediaGroup::Video(
+                    InputMediaVideo::new(InputFile::read(
                         File::open("../../media/example.gif").await.unwrap(),
                     ))
                     .thumbnail(InputFile::read(
                         File::open("../../media/teloxide-core-logo.png").await.unwrap(),
                     ))
+                    .supports_streaming(true)
                     .duration(17),
                 ),
-                InputMedia::Audio(
+                InputMediaGroup::Audio(
                     InputMediaAudio::new(InputFile::url("https://example.com".parse().unwrap()))
                         .performer("a"),
                 ),
-                InputMedia::Document(InputMediaDocument::new(InputFile::memory(
+                InputMediaGroup::Document(InputMediaDocument::new(InputFile::memory(
                     &b"Hello world!"[..],
                 ))),
             ],

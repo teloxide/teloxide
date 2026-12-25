@@ -19,6 +19,33 @@ pub enum InputMedia {
     Document(InputMediaDocument),
 }
 
+/// This object represents the content of a media message to be sent as part of
+/// a media group (album).
+///
+/// Unlike [`InputMedia`], this excludes [`InputMediaAnimation`] because the
+/// Telegram Bot API [`sendMediaGroup`] method only accepts photos, videos,
+/// audio, and documents.
+///
+/// [`sendMediaGroup`]: https://core.telegram.org/bots/api#sendmediagroup
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[serde(tag = "type")]
+#[serde(rename_all = "snake_case")]
+pub enum InputMediaGroup {
+    Photo(InputMediaPhoto),
+    Video(InputMediaVideo),
+    Audio(InputMediaAudio),
+    Document(InputMediaDocument),
+}
+
+/// Error returned when converting an [`InputMedia`] into an
+/// [`InputMediaGroup`] fails.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum InvalidInputMediaGroupError {
+    #[error("animations cannot be sent in a media group")]
+    AnimationUnsupported,
+}
+
 /// Represents a photo to be sent.
 ///
 /// [The official docs](https://core.telegram.org/bots/api#inputmediaphoto).
@@ -625,6 +652,96 @@ impl InputMedia {
     }
 }
 
+impl From<InputMediaGroup> for InputFile {
+    fn from(media: InputMediaGroup) -> InputFile {
+        match media {
+            InputMediaGroup::Photo(InputMediaPhoto { media, .. })
+            | InputMediaGroup::Document(InputMediaDocument { media, .. })
+            | InputMediaGroup::Audio(InputMediaAudio { media, .. })
+            | InputMediaGroup::Video(InputMediaVideo { media, .. }) => media,
+        }
+    }
+}
+
+impl From<InputMediaGroup> for InputMedia {
+    fn from(media: InputMediaGroup) -> InputMedia {
+        match media {
+            InputMediaGroup::Photo(p) => InputMedia::Photo(p),
+            InputMediaGroup::Video(v) => InputMedia::Video(v),
+            InputMediaGroup::Audio(a) => InputMedia::Audio(a),
+            InputMediaGroup::Document(d) => InputMedia::Document(d),
+        }
+    }
+}
+
+impl TryFrom<InputMedia> for InputMediaGroup {
+    type Error = InvalidInputMediaGroupError;
+
+    fn try_from(media: InputMedia) -> Result<Self, Self::Error> {
+        match media {
+            InputMedia::Photo(p) => Ok(InputMediaGroup::Photo(p)),
+            InputMedia::Video(v) => Ok(InputMediaGroup::Video(v)),
+            InputMedia::Audio(a) => Ok(InputMediaGroup::Audio(a)),
+            InputMedia::Document(d) => Ok(InputMediaGroup::Document(d)),
+            InputMedia::Animation(_) => Err(InvalidInputMediaGroupError::AnimationUnsupported),
+        }
+    }
+}
+
+impl From<InputMediaPhoto> for InputMediaGroup {
+    fn from(photo: InputMediaPhoto) -> Self {
+        InputMediaGroup::Photo(photo)
+    }
+}
+
+impl From<InputMediaVideo> for InputMediaGroup {
+    fn from(video: InputMediaVideo) -> Self {
+        InputMediaGroup::Video(video)
+    }
+}
+
+impl From<InputMediaAudio> for InputMediaGroup {
+    fn from(audio: InputMediaAudio) -> Self {
+        InputMediaGroup::Audio(audio)
+    }
+}
+
+impl From<InputMediaDocument> for InputMediaGroup {
+    fn from(document: InputMediaDocument) -> Self {
+        InputMediaGroup::Document(document)
+    }
+}
+
+impl InputMediaGroup {
+    /// Returns an iterator of all files in this input media group item.
+    pub(crate) fn files(&self) -> impl Iterator<Item = &InputFile> {
+        use InputMediaGroup::*;
+
+        let (media, thumbnail) = match self {
+            Photo(InputMediaPhoto { media, .. }) => (media, None),
+            Document(InputMediaDocument { media, thumbnail, .. })
+            | Audio(InputMediaAudio { media, thumbnail, .. })
+            | Video(InputMediaVideo { media, thumbnail, .. }) => (media, thumbnail.as_ref()),
+        };
+
+        iter::once(media).chain(thumbnail)
+    }
+
+    /// Returns an iterator of all files in this input media group item.
+    pub(crate) fn files_mut(&mut self) -> impl Iterator<Item = &mut InputFile> {
+        use InputMediaGroup::*;
+
+        let (media, thumbnail) = match self {
+            Photo(InputMediaPhoto { media, .. }) => (media, None),
+            Document(InputMediaDocument { media, thumbnail, .. })
+            | Audio(InputMediaAudio { media, thumbnail, .. })
+            | Video(InputMediaVideo { media, thumbnail, .. }) => (media, thumbnail.as_mut()),
+        };
+
+        iter::once(media).chain(thumbnail)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -720,5 +837,37 @@ mod tests {
 
         let actual_json = serde_json::to_string(&video).unwrap();
         assert_eq!(expected_json, actual_json);
+    }
+
+    #[test]
+    fn media_group_serialize() {
+        let photo =
+            InputMediaGroup::from(InputMediaPhoto::new(InputFile::file_id("123456".into())));
+        assert_eq!(serde_json::to_string(&photo).unwrap(), r#"{"type":"photo","media":"123456"}"#);
+
+        let video =
+            InputMediaGroup::from(InputMediaVideo::new(InputFile::file_id("123456".into())));
+        assert_eq!(serde_json::to_string(&video).unwrap(), r#"{"type":"video","media":"123456"}"#);
+
+        let audio =
+            InputMediaGroup::from(InputMediaAudio::new(InputFile::file_id("123456".into())));
+        assert_eq!(serde_json::to_string(&audio).unwrap(), r#"{"type":"audio","media":"123456"}"#);
+
+        let doc =
+            InputMediaGroup::from(InputMediaDocument::new(InputFile::file_id("123456".into())));
+        assert_eq!(serde_json::to_string(&doc).unwrap(), r#"{"type":"document","media":"123456"}"#);
+    }
+
+    #[test]
+    fn media_group_try_from_input_media() {
+        let photo = InputMedia::Photo(InputMediaPhoto::new(InputFile::file_id("123".into())));
+        assert!(matches!(InputMediaGroup::try_from(photo), Ok(InputMediaGroup::Photo(_))));
+
+        let animation =
+            InputMedia::Animation(InputMediaAnimation::new(InputFile::file_id("123".into())));
+        assert_eq!(
+            InputMediaGroup::try_from(animation).unwrap_err(),
+            InvalidInputMediaGroupError::AnimationUnsupported
+        );
     }
 }

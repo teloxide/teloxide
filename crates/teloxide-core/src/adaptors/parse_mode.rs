@@ -423,7 +423,7 @@ impl VisitParseModes for SendMediaGroup {
     fn visit_parse_modes(&mut self, mut visitor: impl FnMut(&mut Option<ParseMode>)) {
         self.media
             .iter_mut()
-            .for_each(|media| visit_parse_modes_in_input_media(media, &mut visitor))
+            .for_each(|media| visit_parse_modes_in_input_media_group(media, &mut visitor))
     }
 }
 
@@ -513,6 +513,22 @@ fn visit_parse_modes_in_input_media(
         Photo(m) => &mut m.parse_mode,
         Video(m) => &mut m.parse_mode,
         Animation(m) => &mut m.parse_mode,
+        Audio(m) => &mut m.parse_mode,
+        Document(m) => &mut m.parse_mode,
+    };
+
+    visitor(parse_mode);
+}
+
+fn visit_parse_modes_in_input_media_group(
+    media: &mut InputMediaGroup,
+    visitor: &mut impl FnMut(&mut Option<ParseMode>),
+) {
+    use InputMediaGroup::*;
+
+    let parse_mode = match media {
+        Photo(m) => &mut m.parse_mode,
+        Video(m) => &mut m.parse_mode,
         Audio(m) => &mut m.parse_mode,
         Document(m) => &mut m.parse_mode,
     };

@@ -1596,7 +1596,7 @@ Schema(
                 ),
                 Param(
                     name: "media",
-                    ty: ArrayOf(RawTy("InputMedia")),
+                    ty: ArrayOf(RawTy("InputMediaGroup")),
                     descr: Doc(md: "A JSON-serialized array describing messages to be sent, must include 2-10 items")
                 ),
                 Param(
